@@ -1,0 +1,44 @@
+{
+  // Postfinch — unlimited mailboxes on Cloudflare Workers.
+  //
+  // Deploys the Worker `charlzsys`, using the existing D1 database and R2 bucket.
+  // Their names still say `maildesk`: Cloudflare cannot rename an existing D1
+  // database or R2 bucket, so pointing these at new names would deploy against
+  // storage that does not exist.
+  // Keep "name" and WORKER_NAME identical — Email Routing rules point at WORKER_NAME.
+  //
+  // `build.command` runs the SPA build for both `wrangler deploy` and Cloudflare's
+  // Git builds, so `dist/client` always exists when the assets are uploaded.
+  "name": "postfinchbeta2",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "npm run build",
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_NAME": "Postfinch",
+    // The name of THIS worker. Email Routing rules point here, so it must match `name` above.
+    "WORKER_NAME": "postfinchbeta2",
+  },
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "postfinchbeta2",
+      "database_id": "4daaa60c-60f0-4d0a-9710-e46c6c938a0d",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "maildesk-mail",
+      "preview_bucket_name": "maildesk-mail",
+    },
+  ],
+}
